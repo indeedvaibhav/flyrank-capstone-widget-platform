@@ -31,7 +31,8 @@ def create_app(settings: Settings | None = None, geo=None, notifier=None) -> Fas
         Base.metadata.create_all(engine)
     Sessions = make_session_factory(engine)
     geo_service = geo or GeoLookup(cfg.geo_provider_a, cfg.geo_provider_b, cfg.geo_timeout_seconds)
-    worker = NotificationWorker(notifier=notifier, max_attempts=cfg.notification_max_attempts)
+    worker = NotificationWorker(notifier=notifier, max_attempts=cfg.notification_max_attempts,
+                                webhook_allowed_hosts=cfg.webhook_allowed_hosts.split(","))
     app = FastAPI(title="Widget & Lead Capture API", version="1.0.0")
     app.state.engine, app.state.sessions, app.state.settings = engine, Sessions, cfg
 

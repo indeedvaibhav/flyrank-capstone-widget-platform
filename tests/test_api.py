@@ -8,6 +8,8 @@ from app.main import create_app
 from app.models import Tenant, OwnerKey, Widget, Submission, NotificationJob
 from app.security import hash_owner_key
 from app.settings import Settings
+from app.worker import SafeNotificationAdapter
+from types import SimpleNamespace
 
 @pytest.fixture
 def tmp_path():
@@ -96,3 +98,16 @@ def test_worker_retries_and_terminal_failure_visible(tmp_path):
         jobs=list(db.scalars(select(NotificationJob).where(NotificationJob.status=="failed")))
         assert jobs and jobs[0].attempts==2
     assert failed.get("/owner/notifications/failed",headers={"X-Owner-Key":"alpha-key"}).json()
+
+def test_webhook_requires_https_and_allowlisted_host(monkeypatch):
+    calls=[]
+    class Response:
+        def raise_for_status(self): pass
+    monkeypatch.setattr("app.worker.httpx.post",lambda *a,**kw:(calls.append((a,kw)) or Response()))
+    adapter=SafeNotificationAdapter(["hooks.example"])
+    sub=SimpleNamespace(id="sub-1",values={"email":"a@example.com"},created_at=__import__("datetime").datetime.now())
+    good=SimpleNamespace(id="widget-1",notification_target="https://hooks.example/lead")
+    adapter.send(sub,good)
+    assert calls and calls[0][1]["follow_redirects"] is False
+    for target in ("http://hooks.example/lead","https://other.example/lead","https://user:pass@hooks.example/lead"):
+        with pytest.raises(ValueError): adapter.send(sub,SimpleNamespace(id="widget-1",notification_target=target))

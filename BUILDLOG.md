@@ -11,6 +11,6 @@
 
 ## Known limits
 
-- Notification adapter currently logs locally; it does not send actual email or webhooks.
+- Default notification mode logs locally. Optional webhook delivery requires an administrator-managed HTTPS host allowlist; no email provider is configured.
 - Browser-level widget rendering and second-origin form submission have not been captured yet; do this before submission.
 - SQLite and in-process FastAPI background tasks are local-demo choices, not a production deployment architecture. There is no deployment or usage claim.

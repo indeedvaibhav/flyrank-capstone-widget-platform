@@ -40,7 +40,7 @@ Open `http://127.0.0.1:5174`, then confirm the contact widget loads through CORS
 | `GET /owner/dashboard` | Counts by widget and failed notification count |
 | `GET /owner/notifications/failed` | Terminal notification failures |
 
-Public submissions require an `Idempotency-Key`. The API checks JSON shape, configured required fields, field lengths and basic email syntax. It has a hidden honeypot, per-widget/IP sliding-window limit, body-size limit, best-effort two-provider geolocation, and persistent notification job rows with bounded retry. The current notification adapter logs a notification locally; it does not deliver actual email. Geo failure does not discard a lead.
+Public submissions require an `Idempotency-Key`. The API checks JSON shape, configured required fields, field lengths and basic email syntax. It has a hidden honeypot, per-widget/IP sliding-window limit, body-size limit, best-effort two-provider geolocation, and persistent notification job rows with bounded retry. The default notification target logs locally. An HTTPS webhook can be enabled by setting a comma-separated administrator allowlist in `WEBHOOK_ALLOWED_HOSTS` and saving an allowlisted `https://` URL as the widget notification target. Redirects, URL credentials, HTTP, and hosts outside the allowlist are rejected. Geo failure does not discard a lead.
 
 ## Architecture and trust boundaries
 

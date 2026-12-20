@@ -2,15 +2,15 @@
 
 ## Automated checks
 
-Command: `\.venv\Scripts\python.exe -m pytest -vv -s tests\test_api.py`
+Command: `.\.venv\Scripts\python.exe -m pytest -q`
 
-Actual result (2026-12-20): **5 passed in 12.87s**. The suite covers:
+Actual result (2026-12-20): **6 passed, 1 warning in 3.61s**. The suite covers:
 
 - owner auth, widget creation, and tenant A/B isolation;
 - versioned bundle, config cache, CORS preflight, field validation and >16 KiB body rejection;
 - honeypot, idempotent retry, geo fields, and tenant-scoped dashboard;
 - per-IP/widget rate limiting and saving a lead when geolocation is unavailable;
-- notification retry, terminal failed state, and owner visibility.
+- notification retry, terminal failed state, owner visibility, and HTTPS/host allowlist enforcement for webhook delivery.
 
 One Starlette deprecation warning was emitted for `anyio.abc.BlockingPortal`; no test failed.
 
