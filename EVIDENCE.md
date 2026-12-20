@@ -4,7 +4,7 @@
 
 Command: `.\.venv\Scripts\python.exe -m pytest -q`
 
-Actual result (2026-12-20): **6 passed, 1 warning in 3.61s**. The suite covers:
+Actual result (2026-12-20): **6 passed, 1 warning in 7.57s**. The latest rerun completed with the same result. The suite covers:
 
 - owner auth, widget creation, and tenant A/B isolation;
 - versioned bundle, config cache, CORS preflight, field validation and >16 KiB body rejection;

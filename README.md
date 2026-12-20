@@ -46,6 +46,18 @@ Public submissions require an `Idempotency-Key`. The API checks JSON shape, conf
 
 FastAPI routes call Pydantic boundary schemas and SQLAlchemy persistence. Owner keys are SHA-256 hashed at rest; all owner reads filter through the tenant ID. IP addresses are HMAC hashed before storing rate-limit events. The public script reads config and posts to a separate API origin, then isolates its UI in a Shadow DOM. A honeypot and public input validation reduce basic spam; this is not a substitute for production abuse monitoring or a CAPTCHA. The SQLite database is suitable for a local demo only.
 
+## 10x capstone concepts
+
+| Program concept | Where it lives |
+|---|---|
+| API endpoints | `app/main.py`, with request/response schemas in `app/schemas.py` |
+| Database | `app/models.py`, `app/database.py`, and `migrations/` |
+| Authentication | `app/main.py` owner dependency and `app/security.py` key hashing |
+| Background jobs | `app/main.py` queues notification work; `app/worker.py` processes retries |
+| Caching logic | `app/main.py` sets immutable caching for the widget asset and a 60-second config cache |
+
+These are five concepts from the capstone's core list; no swaps are used. The separate overview document is `assignment-notes/My 10x Solution - Vaibhav Tripathi.md`.
+
 ## Verification
 
 Run `.\.venv\Scripts\python.exe -m pytest -q`. See `EVIDENCE.md` for the latest actual test output and manual cross-origin browser check. Alembic manages schema changes through the checked-in initial revision. Auto-create remains enabled for the local convenience path.
