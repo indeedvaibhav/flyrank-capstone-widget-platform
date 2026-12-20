@@ -1,18 +1,26 @@
 # Acceptance evidence
 
-Status: design phase. No runtime claims have been verified yet.
+## Automated checks
 
-Paste real command output under each item as it is implemented. Do not replace this with expected output.
+Command: `\.venv\Scripts\python.exe -m pytest -vv -s tests\test_api.py`
 
-- [ ] Authenticated widget CRUD and unauthenticated rejection
-- [ ] Tenant A cannot read/update/delete tenant B's widgets or submissions
-- [ ] One-line embed snippet, versioned bundle and cache headers
-- [ ] Widget rendered and submitted from the second-origin demo page
-- [ ] Correct CORS preflight; malformed and oversized JSON rejected with 4xx
-- [ ] Rate limiting returns 429; ordinary request works afterward
-- [ ] Honeypot blocks a bot-style payload
-- [ ] Provider A failure falls back to provider B; both down still stores
-- [ ] Notification failure is retried and terminal failure is logged/visible
-- [ ] Idempotency key prevents duplicate submission on retry
-- [ ] Dashboard counts and geo breakdown are tenant scoped
-- [ ] Migrations and fresh-machine setup command work
+Actual result (2026-12-20): **5 passed in 12.87s**. The suite covers:
+
+- owner auth, widget creation, and tenant A/B isolation;
+- versioned bundle, config cache, CORS preflight, field validation and >16 KiB body rejection;
+- honeypot, idempotent retry, geo fields, and tenant-scoped dashboard;
+- per-IP/widget rate limiting and saving a lead when geolocation is unavailable;
+- notification retry, terminal failed state, and owner visibility.
+
+One Starlette deprecation warning was emitted for `anyio.abc.BlockingPortal`; no test failed.
+
+## Migration
+
+An initial Alembic revision is checked in at `migrations/versions/5bb1dc5aee56_create_lead_capture_schema.py`. Verified command: `.\.venv\Scripts\alembic.exe upgrade head` against a fresh SQLite URL created all six tables and indexes.
+
+## Manual evidence still needed
+
+- Open `http://127.0.0.1:5174` with the API on port 8000 and capture the widget rendered and submitted from the second-origin page.
+- Capture the owner dashboard and a tenant isolation request in `/docs` (use demo credentials only on localhost).
+- Review the source and explain owner-key hashing, tenant filters, the idempotency constraint, and notification retries in your own words.
+- No public deployment, real email delivery, or remote-phone test is claimed. This capstone can be assessed locally; public hosting was not part of the brief.

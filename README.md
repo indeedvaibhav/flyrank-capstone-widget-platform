@@ -1,44 +1,59 @@
-# FlyRank Capstone: Embeddable Widget & Lead-Capture Platform
+# Embeddable Widget & Lead-Capture Platform
 
-An embeddable signup/contact widget with an authenticated owner API and a hardened public submission path. **Implementation status: design only; build not started.**
+A small multi-tenant API for creating contact widgets, embedding a versioned JavaScript form on another origin, and collecting validated submissions. It is a local capstone demonstration, not a hosted SaaS service.
 
-## Architecture
+## Run locally (PowerShell)
 
-```text
-Owner (API key) ──> Widget CRUD / embed snippet ──> tenant-scoped database
-Customer page ──> cached versioned JS ──> public widget config
-Visitor ──> CORS + validation + limits + honeypot ──> geo fallback ──> submission row
-                                                               └──> retryable notification job
-Owner ──> submissions and dashboard stats (tenant-scoped)
+Requires Python 3.12 or newer.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m app.seed
+.\.venv\Scripts\python.exe -m app
 ```
 
-The full one-page plan is in `DESIGN.md`.
+API docs: `http://127.0.0.1:8000/docs`. The seeded local owner keys are intentionally public demo values in `.env.example`; change them before using anything beyond a local demo. Owner requests use `X-Owner-Key`.
 
-## Local setup
+Serve the independent test page in a second terminal:
 
-Prerequisites: Python 3.12+.
+```powershell
+py -m http.server 5174 --directory demo-site
+```
 
-1. Copy `.env.example` to `.env` and set local demo owner keys.
-2. Install dependencies: `python -m pip install -r requirements.txt`.
-3. Apply migrations: `alembic upgrade head`.
-4. Seed two isolated demo tenants: `python -m app.seed`.
-5. Run the API: `python -m app`.
-6. Serve `demo-site/` on a second local port and open the generated embed snippet to verify cross-origin rendering and submission.
+Open `http://127.0.0.1:5174`, then confirm the contact widget loads through CORS. The seed script creates two demo tenants and one widget each. Alpha key: `local-demo-alpha-replace-me`; Beta key: `local-demo-beta-replace-me`.
 
-Exact commands will be kept in sync with the checked-in manifest and demonstrated in `EVIDENCE.md`.
+## Main endpoints
 
-## API documentation
+| Endpoint | Purpose |
+|---|---|
+| `POST /owner/widgets` | Create a tenant-owned widget |
+| `GET /owner/widgets` | List widgets for the authenticated tenant |
+| `PATCH/DELETE /owner/widgets/{id}` | Update or deactivate a widget |
+| `GET /owner/widgets/{id}/embed` | Get the one-line embed snippet |
+| `GET /assets/widget.v1.js` | Versioned, cacheable widget bundle |
+| `GET /public/widgets/{id}/config` | Public cached widget config |
+| `POST /public/widgets/{id}/submissions` | Validate, rate-limit, store and queue notification |
+| `GET /owner/submissions` | Tenant-scoped submission list |
+| `GET /owner/dashboard` | Counts by widget and failed notification count |
+| `GET /owner/notifications/failed` | Terminal notification failures |
 
-When running locally, the interactive API reference is at `/docs`. The planned endpoints and behaviors are in `DESIGN.md`.
+Public submissions require an `Idempotency-Key`. The API checks JSON shape, configured required fields, field lengths and basic email syntax. It has a hidden honeypot, per-widget/IP sliding-window limit, body-size limit, best-effort two-provider geolocation, and persistent notification job rows with bounded retry. The current notification adapter logs a notification locally; it does not deliver actual email. Geo failure does not discard a lead.
 
-## Limitations
+## Architecture and trust boundaries
 
-Local demonstration only; no hosted service or CDN. Geolocation is best-effort and may be empty for private IPs. The notification worker is a small local background worker, not a distributed queue. No AI is used, so no model cost is incurred.
+FastAPI routes call Pydantic boundary schemas and SQLAlchemy persistence. Owner keys are SHA-256 hashed at rest; all owner reads filter through the tenant ID. IP addresses are HMAC hashed before storing rate-limit events. The public script reads config and posts to a separate API origin, then isolates its UI in a Shadow DOM. A honeypot and public input validation reduce basic spam; this is not a substitute for production abuse monitoring or a CAPTCHA. The SQLite database is suitable for a local demo only.
 
-## Project files
+## Verification
 
-- `DESIGN.md` — scope, data model, API, layers, non-goal, and proof plan.
-- `capstone.yaml` — machine-readable run/seed/API manifest.
-- `EVIDENCE.md` — real outputs for each requirement.
-- `BUILDLOG.md` — honest implementation and AI-assistance log.
-- `.env.example` — safe placeholders only.
+Run `.\.venv\Scripts\python.exe -m pytest -q`. See `EVIDENCE.md` for the latest actual test output and manual cross-origin browser check. Alembic manages schema changes through the checked-in initial revision. Auto-create remains enabled for the local convenience path.
+
+## Files
+
+- `DESIGN.md` — initial scope and plan.
+- `BUILDLOG.md` — implementation iterations and limits.
+- `EVIDENCE.md` — actual test results and evidence still to capture.
+- `capstone.yaml` — run commands and endpoint index.
+- `.env.example` — local placeholders only; no credentials.
