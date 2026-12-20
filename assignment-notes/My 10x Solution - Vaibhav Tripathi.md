@@ -4,7 +4,7 @@
 
 Small organizations often need a contact form on an existing website but do not have a backend developer available to build and maintain a custom form integration. Embeddable Widget & Lead-Capture Platform provides a reusable widget and API so an owner can configure a form once and place it on a separate site. This repository contains a local demonstration with seeded tenants and widgets; it is not a hosted SaaS service.
 
-**10x goal:** make it substantially faster for a small site owner to add a validated contact form than commissioning a one-off form integration. This is a design goal, not a measured result: the project does not currently have before-and-after timing evidence, so no numerical improvement is claimed.
+**10x goal:** reduce the setup effort for adding a validated contact form by a factor of ten compared with commissioning a one-off form integration. This is a target, not a measured result: the project does not currently have before-and-after timing evidence, so the 10x improvement is not claimed as proven.
 
 **User:** a small-site owner who wants to manage a contact widget and receive its submissions; the public visitor who fills in the embedded form.
 
